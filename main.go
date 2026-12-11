@@ -22,6 +22,7 @@ var (
 	downloadDelay = flag.Duration("download-delay", 0, "Minimum delay between episode downloads, to help avoid Crunchyroll's rate limiting (e.g. \"30s\", \"2m\")")
 	output        = flag.String("output-dir", ".", "Target base path for downloading")
 	maxStreams    = flag.Int("max-streams", 1, "How many audio dubs to download at the same time. Each one is a separate Crunchyroll stream, so keep this within your plan's simultaneous-stream limit (Fan: 1, Mega Fan: 4, Ultimate: 6)")
+	titleLang     = flag.String("title-lang", "", "Language of the series and episode titles used in file names (e.g. \"en-US\"). Defaults to the first -subs-lang language for series links and en-US for episode links")
 )
 
 // backoff spaces out consecutive episode downloads by *downloadDelay. It is
@@ -83,13 +84,21 @@ func processUrl(url string) {
 	// first explicit request or the usual default for ALL alone. Track
 	// availability is resolved from each episode's dub versions later.
 	primaryAudio := preferredRequestLocale(audioLangs, "ja-JP")
-	primarySubs := preferredRequestLocale(subsLangs, "en-US")
+	// The locale only changes which language titles come back in, and those
+	// end up in the file names.
+	titleLocale := strings.TrimSpace(*titleLang)
 
 	if contentType == "watch" {
-		info := getEpisodeInfo(contentId)
+		if titleLocale == "" {
+			titleLocale = "en-US"
+		}
+		info := getEpisodeInfo(contentId, titleLocale)
 		downloadEpisodeWithRetry(contentId, info, audioLangs, subsLangs, ccLangs, videoQuality, audioQuality, *output)
 	} else {
-		seasons := getSeasons(contentId, primaryAudio, primarySubs)
+		if titleLocale == "" {
+			titleLocale = preferredRequestLocale(subsLangs, "en-US")
+		}
+		seasons := getSeasons(contentId, primaryAudio, titleLocale)
 
 		if *seasonNumber != 0 {
 			var seasonId string
@@ -104,13 +113,13 @@ func processUrl(url string) {
 				return
 			}
 
-			episodes := getSeasonEpisodes(seasonId, primaryAudio, primarySubs)
+			episodes := getSeasonEpisodes(seasonId, primaryAudio, titleLocale)
 			downloadSeason(videoQuality, audioQuality, audioLangs, subsLangs, ccLangs, episodes, *output)
 		} else {
 			print("No season number specified, downloading all seasons...\n")
 
 			for _, season := range seasons {
-				episodes := getSeasonEpisodes(season.ID, primaryAudio, primarySubs)
+				episodes := getSeasonEpisodes(season.ID, primaryAudio, titleLocale)
 				downloadSeason(videoQuality, audioQuality, audioLangs, subsLangs, ccLangs, episodes, *output)
 			}
 		}

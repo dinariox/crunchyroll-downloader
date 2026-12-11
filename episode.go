@@ -133,8 +133,8 @@ type DubVersion struct {
 	GUID        string `json:"guid"`
 }
 
-func getEpisodeInfo(id string) EpisodeInfo {
-	req, err := http.NewRequest(http.MethodGet, fmt.Sprintf("https://www.crunchyroll.com/content/v2/cms/objects/%s?ratings=true&preferred_audio_language=ja-JP&locale=en-US", id), nil)
+func getEpisodeInfo(id, locale string) EpisodeInfo {
+	req, err := http.NewRequest(http.MethodGet, fmt.Sprintf("https://www.crunchyroll.com/content/v2/cms/objects/%s?ratings=true&preferred_audio_language=ja-JP&locale=%s", id, locale), nil)
 	if err != nil {
 		panic(err)
 	}
