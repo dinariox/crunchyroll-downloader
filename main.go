@@ -24,6 +24,7 @@ var (
 	output        = flag.String("output-dir", ".", "Target base path for downloading")
 	maxStreams    = flag.Int("max-streams", 1, "How many audio dubs to download at the same time. Each one is a separate Crunchyroll stream, so keep this within your plan's simultaneous-stream limit (Fan: 1, Mega Fan: 4, Ultimate: 6)")
 	titleLang     = flag.String("title-lang", "", "Language of the series and episode titles used in file names (e.g. \"en-US\"). Defaults to the first -subs-lang language for series links and en-US for episode links")
+	noEpTitle     = flag.Bool("no-episode-title", false, "Leave the episode title out of file names (e.g. \"Series S01E05 [1080p].mkv\")")
 )
 
 // backoff spaces out consecutive episode downloads by *downloadDelay. It is

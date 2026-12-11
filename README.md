@@ -52,6 +52,8 @@ Usage of ./crunchyroll-downloader:
         Path to a text file with one URL per line
   -max-streams int
         How many audio dubs to download at the same time. Each one is a separate Crunchyroll stream, so keep this within your plan's simultaneous-stream limit (Fan: 1, Mega Fan: 4, Ultimate: 6) (default 1)
+  -no-episode-title
+        Leave the episode title out of file names (e.g. "Series S01E05 [1080p].mkv")
   -season int
         Season number. Not used if an episode link is entered
   -start-episode int
