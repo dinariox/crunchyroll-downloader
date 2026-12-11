@@ -56,6 +56,8 @@ Usage of ./crunchyroll-downloader:
         Leave the episode title out of file names (e.g. "Series S01E05 [1080p].mkv")
   -season int
         Season number. Not used if an episode link is entered
+  -season-episode-numbers
+        Number episodes from 1 in every season (e.g. S03E49 becomes S03E01) instead of using Crunchyroll's numbers. Specials get episode 0
   -start-episode int
         Skip the season's episodes numbered below this one (e.g. 5 starts at episode 5). Requires -season
   -subs-lang string
