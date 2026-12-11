@@ -54,6 +54,8 @@ Usage of ./crunchyroll-downloader:
         How many audio dubs to download at the same time. Each one is a separate Crunchyroll stream, so keep this within your plan's simultaneous-stream limit (Fan: 1, Mega Fan: 4, Ultimate: 6) (default 1)
   -season int
         Season number. Not used if an episode link is entered
+  -start-episode int
+        Skip the season's episodes numbered below this one (e.g. 5 starts at episode 5). Requires -season
   -subs-lang string
         Subtitle language(s), comma-separated (e.g. "fr-FR,ALL"). Add ALL for every available subtitle; explicit languages lead, the first available track is default, and ALL alone prefers en-US (default "en-US")
   -title-lang string

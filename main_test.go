@@ -1,6 +1,9 @@
 package main
 
-import "testing"
+import (
+	"reflect"
+	"testing"
+)
 
 func TestPreferredRequestLocale(t *testing.T) {
 	tests := []struct {
@@ -73,5 +76,31 @@ func TestParseUrl(t *testing.T) {
 					tc.url, contentType, contentId, tc.wantContentType, tc.wantContentId)
 			}
 		})
+	}
+}
+
+func TestEpisodesFrom(t *testing.T) {
+	eps := []SeasonEpisode{{EpisodeNumber: 0}, {EpisodeNumber: 1}, {EpisodeNumber: 2}, {EpisodeNumber: 3}}
+	numbers := func(list []SeasonEpisode) []int {
+		var out []int
+		for _, ep := range list {
+			out = append(out, ep.EpisodeNumber)
+		}
+		return out
+	}
+	tests := []struct {
+		start int
+		want  []int
+	}{
+		{0, []int{0, 1, 2, 3}},
+		{1, []int{1, 2, 3}},
+		{3, []int{3}},
+		{4, nil},
+	}
+	for _, tt := range tests {
+		got := numbers(episodesFrom(eps, tt.start))
+		if !reflect.DeepEqual(got, tt.want) {
+			t.Errorf("episodesFrom(start=%d) = %v, want %v", tt.start, got, tt.want)
+		}
 	}
 }
