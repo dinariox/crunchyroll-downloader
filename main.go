@@ -21,6 +21,7 @@ var (
 	debug         = flag.Bool("debug-manifest", false, "Log raw episode playback JSON and manifest XML")
 	downloadDelay = flag.Duration("download-delay", 0, "Minimum delay between episode downloads, to help avoid Crunchyroll's rate limiting (e.g. \"30s\", \"2m\")")
 	output        = flag.String("output-dir", ".", "Target base path for downloading")
+	noEpTitle     = flag.Bool("no-episode-title", false, "Leave the episode title out of file names (e.g. \"Series S01E05 [1080p].mkv\")")
 )
 
 // backoff spaces out consecutive episode downloads by *downloadDelay. It is

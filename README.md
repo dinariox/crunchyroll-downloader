@@ -50,6 +50,8 @@ Usage of ./crunchyroll-downloader:
         The "etp_rt" cookie value of your account
   -file string
         Path to a text file with one URL per line
+  -no-episode-title
+        Leave the episode title out of file names (e.g. "Series S01E05 [1080p].mkv")
   -season int
         Season number. Not used if an episode link is entered
   -subs-lang string

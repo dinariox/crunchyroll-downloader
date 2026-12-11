@@ -470,6 +470,16 @@ func availableSubtitleLangs(tracks map[string]*Subtitle) []string {
 	return available
 }
 
+// episodeFileName builds an episode's file name, e.g.
+// "Series S01E05 - Title [1080p].mkv", or "Series S01E05 [1080p].mkv" when
+// withTitle is false.
+func episodeFileName(series string, season, episode int, title, quality string, withTitle bool) string {
+	if !withTitle {
+		return fmt.Sprintf("%s S%02dE%02d [%s].mkv", series, season, episode, quality)
+	}
+	return fmt.Sprintf("%s S%02dE%02d - %s [%s].mkv", series, season, episode, title, quality)
+}
+
 func downloadEpisode(baseContentId string, info EpisodeInfo, audioLangs, subsLangs, ccLangs []string, videoQuality, audioQuality *string, baseDirectory string) (err error) {
 	cleanSeriesTitle := sanitizeFilename(info.EpisodeMetadata.SeriesTitle)
 	cleanEpisodeTitle := sanitizeFilename(info.Title)
@@ -478,12 +488,13 @@ func downloadEpisode(baseContentId string, info EpisodeInfo, audioLangs, subsLan
 		_ = os.MkdirAll(filepath.Join(baseDirectory, cleanSeriesTitle), 0777)
 	}
 
-	outputFile := filepath.Join(baseDirectory, cleanSeriesTitle, fmt.Sprintf("%s S%02dE%02d - %s [%s].mkv",
+	outputFile := filepath.Join(baseDirectory, cleanSeriesTitle, episodeFileName(
 		cleanSeriesTitle,
 		info.EpisodeMetadata.SeasonNumber,
 		info.EpisodeMetadata.EpisodeNumber,
 		cleanEpisodeTitle,
 		*videoQuality,
+		!*noEpTitle,
 	))
 
 	if _, statErr := os.Stat(outputFile); statErr == nil {

@@ -420,3 +420,12 @@ func TestAdditionalVersionGUIDs(t *testing.T) {
 		t.Fatalf("additionalVersionGUIDs() = %v, want %v", got, want)
 	}
 }
+
+func TestEpisodeFileName(t *testing.T) {
+	if got, want := episodeFileName("Show", 1, 5, "Title", "1080p", true), "Show S01E05 - Title [1080p].mkv"; got != want {
+		t.Errorf("with title = %q, want %q", got, want)
+	}
+	if got, want := episodeFileName("Show", 1, 5, "Title", "1080p", false), "Show S01E05 [1080p].mkv"; got != want {
+		t.Errorf("without title = %q, want %q", got, want)
+	}
+}
