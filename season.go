@@ -20,6 +20,13 @@ type SeasonEpisode struct {
 	AudioLocale        string        `json:"audio_locale"`
 	Title              string        `json:"title"`
 	AvailabilityStarts string        `json:"availability_starts"`
+	// Episode is the episode's label: "49" for a regular episode, but "24.5",
+	// "OVA" or "0" for specials, whose episode_number is often still set
+	// (24.5 comes with episode_number 24).
+	Episode string `json:"episode"`
+	// SequenceNumber is the episode's position within its season, counting
+	// specials.
+	SequenceNumber float64 `json:"sequence_number"`
 }
 
 func getSeasonEpisodes(contentId string, audio_locale string, sub_locale string) []SeasonEpisode {
@@ -51,6 +58,9 @@ func getSeasonEpisodes(contentId string, audio_locale string, sub_locale string)
 		panic(err)
 	}
 
+	if *seasonEpNums {
+		return renumberSeason(episodes.Data)
+	}
 	return episodes.Data
 }
 

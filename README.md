@@ -52,6 +52,8 @@ Usage of ./crunchyroll-downloader:
         Path to a text file with one URL per line
   -season int
         Season number. Not used if an episode link is entered
+  -season-episode-numbers
+        Number episodes from 1 in every season (e.g. S03E49 becomes S03E01) instead of using Crunchyroll's numbers. Specials get episode 0
   -subs-lang string
         Subtitle language(s), comma-separated (e.g. "fr-FR,ALL"). Add ALL for every available subtitle; explicit languages lead, the first available track is default, and ALL alone prefers en-US (default "en-US")
   -url string

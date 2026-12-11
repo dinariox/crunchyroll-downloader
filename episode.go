@@ -120,6 +120,7 @@ type EpisodeMetadata struct {
 	EpisodeNumber int    `json:"episode_number"`
 	SeasonNumber  int    `json:"season_number"`
 	SeriesTitle   string `json:"series_title"`
+	SeasonID      string `json:"season_id"`
 	// AvailabilityStarts represents the date when the episode was released on Crunchyroll
 	AvailabilityStarts string        `json:"availability_starts"`
 	Versions           []*DubVersion `json:"versions"`
@@ -152,7 +153,11 @@ func getEpisodeInfo(id string) EpisodeInfo {
 		panic(err)
 	}
 
-	return info.Data[0]
+	episode := info.Data[0]
+	if *seasonEpNums {
+		applySeasonNumbering(id, &episode)
+	}
+	return episode
 }
 
 // deleteStream removes the stream to make Crunchyroll think we "left" the playback.
