@@ -17,6 +17,7 @@ var (
 	videoQuality  = flag.String("video-quality", "1080p", "Video quality")
 	audioQuality  = flag.String("audio-quality", "192k", "Audio quality")
 	seasonNumber  = flag.Int("season", 0, "Season number. Not used if an episode link is entered")
+	startEpisode  = flag.Int("start-episode", 0, "Skip the season's episodes numbered below this one (e.g. 5 starts at episode 5). Requires -season")
 	etpRt         = flag.String("etp-rt", "", "The \"etp_rt\" cookie value of your account")
 	debug         = flag.Bool("debug-manifest", false, "Log raw episode playback JSON and manifest XML")
 	downloadDelay = flag.Duration("download-delay", 0, "Minimum delay between episode downloads, to help avoid Crunchyroll's rate limiting (e.g. \"30s\", \"2m\")")
@@ -64,6 +65,21 @@ func parseUrl(url string) (contentType, contentId string) {
 	return "", ""
 }
 
+// episodesFrom drops the episodes numbered below start. A start of 0 or less
+// keeps every episode.
+func episodesFrom(episodes []SeasonEpisode, start int) []SeasonEpisode {
+	if start <= 0 {
+		return episodes
+	}
+	kept := make([]SeasonEpisode, 0, len(episodes))
+	for _, ep := range episodes {
+		if ep.EpisodeNumber >= start {
+			kept = append(kept, ep)
+		}
+	}
+	return kept
+}
+
 func processUrl(url string) {
 	contentType, contentId := parseUrl(url)
 	if contentType == "" || contentId == "" {
@@ -103,7 +119,11 @@ func processUrl(url string) {
 				return
 			}
 
-			episodes := getSeasonEpisodes(seasonId, primaryAudio, primarySubs)
+			episodes := episodesFrom(getSeasonEpisodes(seasonId, primaryAudio, primarySubs), *startEpisode)
+			if len(episodes) == 0 {
+				fmt.Printf("Season %v has no episode numbered %v or higher!\n", *seasonNumber, *startEpisode)
+				return
+			}
 			downloadSeason(videoQuality, audioQuality, audioLangs, subsLangs, ccLangs, episodes, *output)
 		} else {
 			print("No season number specified, downloading all seasons...\n")
@@ -123,6 +143,13 @@ func main() {
 
 	if *url == "" && *urlsFile == "" {
 		flag.Usage()
+		os.Exit(1)
+	}
+
+	// Episode numbers restart (or don't) differently from series to series, so
+	// a start episode only makes sense within one chosen season.
+	if *startEpisode != 0 && *seasonNumber == 0 {
+		fmt.Println("\"-start-episode\" needs \"-season\" to say which season it applies to.")
 		os.Exit(1)
 	}
 
