@@ -54,6 +54,8 @@ Usage of ./crunchyroll-downloader:
         Season number. Not used if an episode link is entered
   -subs-lang string
         Subtitle language(s), comma-separated (e.g. "fr-FR,ALL"). Add ALL for every available subtitle; explicit languages lead, the first available track is default, and ALL alone prefers en-US (default "en-US")
+  -title-lang string
+        Language of the series and episode titles used in file names (e.g. "en-US"). Defaults to the first -subs-lang language for series links and en-US for episode links
   -url string
         URL of the episode/season to download
   -video-quality string
